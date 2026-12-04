@@ -229,4 +229,14 @@ cd output/<HOSTNAME>_<TARIH>/
 shasum -a 256 -c hashes.sha256
 ```
 
+---
+
+## Lisans ve İletişim
+
+Bu proje [MIT Lisansı](LICENSE) altında açık kaynak olarak sunulmaktadır. Telif hakkı ve lisans bildirimini koruyarak (kaynak göstererek) herkes tarafından kullanılabilir, incelenebilir ve geliştirilebilir.
+
+- **Ticari Kullanım, Kurumsal Lisanslama ve Destek:** Ticari projelerde kullanım, kurumsal entegrasyon veya özel geliştirme talepleri için lütfen **ahmetx90@gmail.com** adresi üzerinden iletişime geçin.
+- **Sorumluluk Reddi:** Yazılım "olduğu gibi" (AS IS) sunulmaktadır; yalnızca yetkili sistem incelemesi ve cihaz sahibinin açık rızası ile kullanılmalıdır.
+
+
 Tüm satırlar `OK` olarak dönüyorsa rapor, CSV dosyaları ve `audit.log` kaydı üretim anındaki bütünlüğünü koruyor demektir.
