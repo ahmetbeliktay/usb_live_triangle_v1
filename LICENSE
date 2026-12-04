@@ -1,21 +1,58 @@
-MIT License
-
+NON-COMMERCIAL SOURCE-AVAILABLE LICENSE
 Copyright (c) 2026 Ahmet Beliktay
 
+========================================================================
+1. NON-COMMERCIAL USE & ATTRIBUTION (TİCARİ OLMAYAN KULLANIM VE KAYNAK GÖSTERME)
+========================================================================
 Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
+of this software and associated documentation files (the "Software"), to use,
+copy, modify, and distribute the Software strictly for personal, educational,
+academic, or non-commercial research purposes, subject to the following
+conditions:
 
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
+  a) Attribution: The above copyright notice, this license text, and clear
+     attribution to the original author (Ahmet Beliktay) MUST be included in
+     all copies or substantial portions of the Software.
+  b) Non-Commercial Restriction: You may NOT use, sell, sublicense, host, or
+     incorporate this Software (or derivative works) for any commercial
+     purpose, commercial service, or monetary gain without prior written
+     permission from the copyright holder.
 
+========================================================================
+2. COMMERCIAL LICENSING (TİCARİ KULLANIM İZNİ)
+========================================================================
+For commercial use, enterprise deployment, commercial incident response
+services, or custom licensing inquiries, you must obtain explicit written
+permission by contacting:
+
+    Email: ahmetx90@gmail.com
+
+========================================================================
+3. AUTHORIZED USE ONLY & MISUSE DISCLAIMER
+   (YALNIZCA YETKİLİ KULLANIM VE KÖTÜYE KULLANIM SORUMLULUK REDDİ)
+========================================================================
+This Software is developed strictly for authorized system administration,
+legitimate digital triage, educational purposes, and use on devices where the
+operator owns the system or has obtained explicit, verifiable consent from
+the device owner or authorized organization.
+
+  - Unauthorized use, covert data collection, privacy violations, or any
+    malicious or unlawful activity using this Software is strictly prohibited.
+  - The user assumes FULL AND SOLE LEGAL RESPONSIBILITY for ensuring that
+    their use of this Software complies with all applicable local, national,
+    and international laws and regulations (including data protection and
+    privacy laws such as KVKK / GDPR).
+  - The copyright holder and contributors accept NO LIABILITY WHATSOEVER for
+    any misuse, unauthorized access, legal consequences, or direct/indirect
+    damages arising from improper or unlawful use of this Software.
+
+========================================================================
+4. NO WARRANTY (GARANTİ REDDİ)
+========================================================================
 THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
 IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
 FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+AUTHOR OR COPYRIGHT HOLDER BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN
+THE SOFTWARE.

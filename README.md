@@ -231,12 +231,18 @@ shasum -a 256 -c hashes.sha256
 
 ---
 
-## Lisans ve İletişim
+## Lisans, Ticari Kullanım ve Sorumluluk Reddi
 
-Bu proje [MIT Lisansı](LICENSE) altında açık kaynak olarak sunulmaktadır. Telif hakkı ve lisans bildirimini koruyarak (kaynak göstererek) herkes tarafından kullanılabilir, incelenebilir ve geliştirilebilir.
+Bu proje **[Ticari Olmayan (Non-Commercial) Açık Kaynak Lisansı](LICENSE)** altında paylaşılmaktadır:
 
-- **Ticari Kullanım, Kurumsal Lisanslama ve Destek:** Ticari projelerde kullanım, kurumsal entegrasyon veya özel geliştirme talepleri için lütfen **ahmetx90@gmail.com** adresi üzerinden iletişime geçin.
-- **Sorumluluk Reddi:** Yazılım "olduğu gibi" (AS IS) sunulmaktadır; yalnızca yetkili sistem incelemesi ve cihaz sahibinin açık rızası ile kullanılmalıdır.
+- **Kişisel ve Eğitim Amaçlı Kullanım:** Telif hakkı bildirimi ve kaynak gösterme (**Ahmet Beliktay**) şartıyla kişisel, akademik ve ticari olmayan araştırma amaçlı ücretsiz kullanılabilir, incelenebilir ve değiştirilebilir.
+- **Ticari Kullanım:** Ticari kullanım, kurumsal dağıtım, ücretli olay müdahalesi/danışmanlık hizmetleri veya ticari lisans talepleri için telif hakkı sahibinden yazılı izin alınması zorunludur. İletişim: **ahmetx90@gmail.com**
+- **Yetkili Kullanım ve Kötüye Kullanım Sorumluluk Reddi:**
+  - Bu yazılım **yalnızca** kendi sahip olduğunuz sistemlerde veya cihaz sahibinin/kurumun **açık ve doğrulanabilir rızası** bulunan yetkili inceleme ve eğitim senaryolarında kullanılmak üzere geliştirilmiştir.
+  - Yazılımın amacı dışında, izinsiz, gizli veya kötü niyetli kullanımı kesinlikle yasaktır.
+  - Tüm yerel ve uluslararası mevzuata (KVKK, GDPR ve ilgili bilişim yasaları dahil) uyum sağlamak **tamamen kullanıcının sorumluluğundadır**.
+  - Yazılım **"olduğu gibi" (AS IS)** sunulmaktadır; amacı dışında veya hukuka aykırı kullanımdan doğabilecek hiçbir maddi, manevi veya hukuki sonuçtan geliştirici/telif hakkı sahibi sorumlu tutulamaz.
+
 
 
 Tüm satırlar `OK` olarak dönüyorsa rapor, CSV dosyaları ve `audit.log` kaydı üretim anındaki bütünlüğünü koruyor demektir.
