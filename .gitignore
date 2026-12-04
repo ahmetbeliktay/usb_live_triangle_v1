@@ -1,0 +1,21 @@
+# Toplanan canlı sistem ve tarayıcı raporları (asla repoya eklenmemeli)
+output/
+
+# Taşınabilir Windows Embeddable Python binary dosyaları (~21 MB)
+# USB kurulumu için README.md içindeki adımlarla indirilebilir
+runtime/python-win/
+runtime/*.zip
+
+# Python önbellek ve derleme dosyaları
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.venv/
+venv/
+
+# İşletim sistemi ve editör kalıntıları
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
