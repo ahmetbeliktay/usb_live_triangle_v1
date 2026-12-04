@@ -1,7 +1,5 @@
 # USB Canlı Sistem ve Tarayıcı Triage Aracı
 
-![Mimari ve Akış Şeması](proje_akis_semasi.jpg)
-
 Taşınabilir (USB bellek üzerinden çalışabilen), **sıfır harici bağımlılığa sahip** ve **çapraz platform** (Windows, Linux, macOS) bir canlı sistem ve tarayıcı ön inceleme (triage) aracıdır. Yalnızca Python 3.9+ standart kütüphanesi ile çalışır; hedef sisteme kurulum gerektirmez, dış ağa veri göndermez ve toplanan verileri Excel uyumlu CSV dosyaları, offline etkileşimli HTML rapor ve SHA-256 bütünlük manifesti ile dışa aktarır.
 
 ---
