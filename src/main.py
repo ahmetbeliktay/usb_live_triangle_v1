@@ -35,6 +35,7 @@ except ImportError:
     APP_VERSION = "1.0.0"
 
 from collectors.browsers import collect_browser_data
+from collectors.cookie_metadata import collect_cookie_metadata
 from collectors.extended_artifacts import collect_extended_artifacts
 from collectors.live_system import collect_live_system_data
 from collectors.logs import collect_system_logs
@@ -130,7 +131,24 @@ def build_arg_parser() -> argparse.ArgumentParser:
     parser.add_argument(
         "--no-browsers",
         action="store_true",
-        help="Tarayıcı gezinme ve indirme geçmişi toplamayı atla.",
+        help="Tarayıcı gezinme ve indirme geçmişi toplamayı atla (ayrı çerez metadata seçeneğini etkilemez).",
+    )
+    parser.add_argument(
+        "--cookie-metadata",
+        action="store_true",
+        help=(
+            "Ayrı açık onaydan sonra yalnızca tarayıcı çerezlerinin alan adı/sayım/Secure/HttpOnly/SameSite metadata'sını denetle; "
+            "çerez adı, değeri veya oturum belirteci okunmaz."
+        ),
+    )
+    parser.add_argument(
+        "--cookie-metadata-consent-confirm",
+        type=str,
+        default="",
+        help=(
+            "Önceden alınmış kapsamlı onayla otomasyon için yalnızca COOKIE-METADATA değeri kabul edilir; "
+            "--cookie-metadata, --operator ve --consent-confirm EVET ile birlikte gerekir."
+        ),
     )
     parser.add_argument(
         "--no-logs",
@@ -177,6 +195,8 @@ def print_banner_and_scope(args: argparse.Namespace) -> None:
         active_modules.append("Canlı Sistem")
     if not args.no_browsers:
         active_modules.append("Tarayıcı Geçmişi/İndirmeler")
+    if args.cookie_metadata:
+        active_modules.append("Çerez Güvenlik Metadata (ayrı rıza gerekir)")
     if not args.no_logs:
         active_modules.append("Sistem Olay Günlükleri")
     if not args.no_artifacts:
@@ -196,7 +216,8 @@ def print_banner_and_scope(args: argparse.Namespace) -> None:
     print(SUB_SEP)
     print("  KAPSAM VE GİZLİLİK BİLDİRİMİ:")
     print("  • Bu araç yalnızca yetkili inceleme ve açık kullanıcı rızası ile çalışır.")
-    print("  • Şifre, çerez, oturum belirteci veya kimlik bilgisi KESİNLİKLE toplanmaz.")
+    print("  • Çerez adı/değeri, oturum belirteci veya kimlik bilgisi KESİNLİKLE toplanmaz.")
+    print("  • İsteğe bağlı çerez denetimi yalnızca alan adı ve güvenlik sayımlarını, ayrı rızayla inceler.")
     print("  • Veriler yalnızca salt-okunur biçimde incelenir; sistemde değişiklik yapılmaz.")
     print("  • Dış ağa veri gönderilmez; tüm raporlar yerel çıktı klasörüne kaydedilir.")
     print(LINE_SEP)
@@ -301,6 +322,39 @@ def create_run_directories(
     return run_dir, csv_dir
 
 
+def obtain_cookie_metadata_consent(args: argparse.Namespace) -> bool:
+    """Çerez metadata modülü için genel rızadan ayrı, kapsamı açık bir onay alır."""
+    if not args.cookie_metadata:
+        return False
+
+    keyword = "COOKIE-METADATA"
+    cli_keyword = (args.cookie_metadata_consent_confirm or "").strip()
+    if cli_keyword == keyword and (args.operator or "").strip() and (args.consent_confirm or "").strip() == CONSENT_KEYWORD:
+        print("[ONAY] Çerez metadata kapsamı ayrıca komut satırında onaylandı.")
+        return True
+
+    if cli_keyword:
+        print(
+            f"[UYARI] Otomasyon için --cookie-metadata-consent-confirm {keyword}, --operator ve "
+            f"--consent-confirm {CONSENT_KEYWORD} birlikte verilmelidir. İnteraktif kapsam onayına geçiliyor."
+        )
+
+    print()
+    print("AYRI ÇEREZ METADATA RIZASI:")
+    print("  Yalnızca Chromium tabanlı tarayıcılar ve Firefox'ta alan adı başına çerez sayısı,")
+    print("  oturum/süresi dolmuş çerez sayısı ve Secure/HttpOnly/SameSite güvenlik sayımları incelenir.")
+    print("  Çerez adları, yolları, içerikleri, şifreli değerleri ve oturum belirteçleri sorgulanmaz.")
+    try:
+        answer = input(f"Bu sınırlı metadata denetimine ayrıca izin vermek için {keyword} yazın (atlamak için Enter): ").strip()
+    except (EOFError, KeyboardInterrupt):
+        print("\n[ATLANDI] Çerez metadata rızası alınamadı; yalnızca bu modül çalıştırılmayacak.")
+        return False
+    if answer != keyword:
+        print("[ATLANDI] Çerez metadata rızası verilmedi; diğer seçili modüller devam edebilir.")
+        return False
+    return True
+
+
 def print_summary(
     hostname: str,
     operator_name: str,
@@ -326,6 +380,7 @@ def print_summary(
         ("Tespit Edilen Tarayıcı Profili", str(len(data.get("detected_profiles", [])))),
         ("Tarayıcı Geçmişi Kaydı", str(len(data.get("browser_history", [])))),
         ("İndirme Geçmişi Kaydı", str(len(data.get("browser_downloads", [])))),
+        ("Çerez Güvenlik Metadata Alan Adı", str(len(data.get("browser_cookie_metadata", [])))),
         ("Sistem Olay Günlüğü Kaydı", str(len(data.get("system_logs", [])))),
         ("Çalışan İşlem (Process)", str(len(data.get("processes", [])))),
         ("Aktif Ağ Bağlantısı", str(len(data.get("network_connections", [])))),
@@ -378,6 +433,9 @@ def main(argv: Optional[List[str]] = None) -> int:
     if consent_result is None:
         return 1
     operator_name, consent_text = consent_result
+    cookie_metadata_enabled = obtain_cookie_metadata_consent(args)
+    if cookie_metadata_enabled:
+        consent_text += " Ayrı rıza: sınırlı tarayıcı çerez güvenlik metadata denetimi (ad/değer/oturum belirteci hariç)."
 
     case_id = (args.case or "").strip()
     effective_days: Optional[int] = None if args.days == 0 else args.days
@@ -404,7 +462,8 @@ def main(argv: Optional[List[str]] = None) -> int:
     audit.info(
         f"Parametreler: days={args.days} ({days_label}), max_rows={args.max_rows} ({max_rows_label}), "
         f"all_users={args.all_users}, no_live={args.no_live}, "
-        f"no_browsers={args.no_browsers}, no_logs={args.no_logs}, no_artifacts={args.no_artifacts}"
+        f"no_browsers={args.no_browsers}, cookie_metadata={cookie_metadata_enabled}, "
+        f"no_logs={args.no_logs}, no_artifacts={args.no_artifacts}"
     )
     audit.info(f"Çıktı klasörü: {run_dir}")
     if not admin_flag:
@@ -418,6 +477,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         "system_info": {},
         "browser_history": [],
         "browser_downloads": [],
+        "browser_cookie_metadata": [],
         "detected_profiles": [],
         "system_logs": [],
         "processes": [],
@@ -465,6 +525,18 @@ def main(argv: Optional[List[str]] = None) -> int:
             audit.error(f"Tarayıcı verileri toplanırken beklenmeyen hata oluştu: {exc}")
     else:
         audit.info("Tarayıcı geçmişi ve indirme toplama atlandı (--no-browsers).")
+
+    if cookie_metadata_enabled:
+        try:
+            data["browser_cookie_metadata"] = collect_cookie_metadata(
+                audit=audit,
+                all_users=args.all_users,
+                max_rows_per_profile=args.max_rows,
+            )
+        except Exception as exc:
+            audit.error(f"Çerez güvenlik metadata denetimi sırasında beklenmeyen hata oluştu: {exc}")
+    elif args.cookie_metadata:
+        audit.info("Çerez metadata denetimi ayrı ve kapsamlı rıza alınmadığı için atlandı.")
 
     if not args.no_logs:
         try:

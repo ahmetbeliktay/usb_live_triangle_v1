@@ -28,6 +28,22 @@ TABLE_CSV_SPECS: Sequence[Tuple[str, str, Sequence[str]]] = (
         ),
     ),
     (
+        "browser_cookie_metadata.csv",
+        "browser_cookie_metadata",
+        (
+            "user",
+            "browser",
+            "profile",
+            "domain",
+            "total_count",
+            "session_count",
+            "expired_count",
+            "secure_count",
+            "httponly_count",
+            "same_site_configured_count",
+        ),
+    ),
+    (
         "system_logs.csv",
         "system_logs",
         ("timestamp", "source", "provider", "event_id", "level", "computer", "message"),

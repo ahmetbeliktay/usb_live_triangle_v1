@@ -11,6 +11,7 @@ Taşınabilir (USB bellek üzerinden çalışabilen), **sıfır harici bağıml�
 - **Taşınabilir USB Çalışma:** Windows'ta `runtime/python-win/` klasörüne yerleştirilen Embeddable Python ile sistemde Python kurulu olmasa dahi doğrudan USB bellekten çalışır.
 - **Açık Rıza ve İşlem Günlüğü (Audit Trail):** Kullanıcıdan açık rıza onayı ve yetkili operatör adı alınmadan hiçbir veri toplanmaz ve dosya oluşturulmaz. Tüm adımlar `audit.log` dosyasına kaydedilir.
 - **Tarayıcı Gezinme ve İndirme Geçmişi:** Chrome, Edge, Brave, Opera/Opera GX, Chromium, Firefox ve (macOS üzerinde) Safari profillerindeki gezinme geçmişi ve indirmeleri geçici kopya üzerinden salt-okunur olarak okur (tarayıcı açık/kilitli olsa dahi `-wal`/`-shm` dosyalarıyla birlikte güvenli kopyalama yapar).
+- **İsteğe Bağlı Çerez Güvenlik Metadata Denetimi:** Yalnızca `--cookie-metadata` seçeneği ve ayrı açık onayla Chromium tabanlı tarayıcılar ile Firefox'ta alan adı başına sayım, oturum/süresi dolmuş çerez sayısı ve `Secure`/`HttpOnly`/`SameSite` güvenlik sayıları raporlanır. Çerez adları, yolları, içerikleri, şifreli değerleri ve oturum belirteçleri sorgulanmaz veya dışa aktarılmaz.
 - **İşletim Sistemi Olay Günlükleri:**
   - **Windows:** `wevtutil` üzerinden `System`, `Application`, `Security` ve `Microsoft-Windows-PowerShell/Operational` kanalları.
   - **Linux:** `journalctl` (JSON çıktı) veya yedek olarak `/var/log/syslog`, `/var/log/auth.log`, `/var/log/messages`.
@@ -26,8 +27,8 @@ Taşınabilir (USB bellek üzerinden çalışabilen), **sıfır harici bağıml�
 
 > **ÖNEMLİ:** Bu araç yalnızca **yetkili sistem incelemesi**, olay müdahalesi (incident response) veya cihaz sahibinin **açık rızası** bulunan durumlarda kullanılmak üzere tasarlanmıştır.
 
-- **Şifre, çerez, oturum belirteci veya kimlik bilgisi KESİNLİKLE toplanmaz.**
-- Tarayıcı SQLite veritabanlarına doğrudan yazma yapılmaz; veritabanları geçici bir klasöre kopyalanıp `?mode=ro` (salt-okunur) modda okunur ve işlem sonunda geçici kopyalar otomatik silinir.
+- **Çerez adı/değeri, oturum belirteci veya kimlik bilgisi KESİNLİKLE toplanmaz.** İsteğe bağlı metadata denetimi yalnızca alan adı ve güvenlik sayımlarını okur.
+- Tarayıcı geçmişi/indirme veritabanları geçici kopya üzerinden salt-okunur okunur. İsteğe bağlı çerez metadata denetimi ise orijinal SQLite dosyasını `mode=ro&immutable=1` ile açar; kopyalama/yazma yapmaz ve çerez kayıtlarının ad/değer sütunlarına başvurmaz. Tarayıcı açıkken bu salt-okunur denetim WAL'deki son değişiklikleri içermeyebilir.
 - Araç hiçbir dış sunucuya, internete veya üçüncü parti servise bağlantı açmaz.
 - Açık rıza onaylanmadan hiçbir çıktı klasörü veya dosya oluşturulmaz.
 
@@ -92,7 +93,13 @@ run.bat --all-users --days 0 --max-rows 2000
 :: 4. Yalnızca canlı sistem ve tarayıcı verilerini toplama (sistem loglarını atlama)
 run.bat --no-logs --output "E:\vaka_ciktilari"
 
-:: 5. Önceden yazılı onayı bulunan otomasyon/script senaryosu
+:: 5. Çerez içeriğine dokunmadan, ek metadata onayıyla güvenlik özeti
+run.bat --cookie-metadata --operator "Ahmet Yılmaz" --case "INC-2026-042"
+
+:: 6. Önceden yazılı genel ve çerez metadata onayı bulunan otomasyon
+run.bat --operator "Olay Müdahale Ekibi" --case "INC-2026-042" --consent-confirm EVET --cookie-metadata --cookie-metadata-consent-confirm COOKIE-METADATA
+
+:: 7. Önceden yazılı genel onayı bulunan otomasyon/script senaryosu (çerez modülü olmadan)
 run.bat --operator "Olay Müdahale Ekibi" --case "INC-2026-042" --days 7 --consent-confirm EVET
 ```
 
@@ -120,6 +127,9 @@ sudo ./run.sh --all-users --days 14
 
 # 4. Özel çıktı klasörüne yalnızca tarayıcı verilerini toplama
 ./run.sh --no-live --no-logs --output /Volumes/USB_TRIAGE/ciktilar
+
+# 5. Çerez içeriği değil, yalnızca ek rıza sonrası güvenlik metadata özeti
+./run.sh --cookie-metadata --operator "Ahmet Yılmaz"
 ```
 
 > **macOS Notu:** Safari geçmişi (`~/Library/Safari/History.db`) ve bazı sistem dosyalarını okuyabilmek için kullandığınız Terminal uygulamasına **Sistem Ayarları → Gizlilik ve Güvenlik → Tam Disk Erişimi (Full Disk Access)** izni verilmiş olmalıdır.
@@ -135,7 +145,9 @@ sudo ./run.sh --all-users --days 14
 | `--days <N>` | `0` *(tümü)* | Son kaç günün kayıtlarının toplanacağı. Varsayılan `0` tarih filtresi olmadan tüm mevcut kayıtları toplar. |
 | `--max-rows <N>` | `0` *(sınırsız)* | Her tarayıcı profili veya sistem log kanalı başına maksimum kayıt limiti (`0` = sınırsız, tüm mevcut kayıtlar). |
 | `--all-users` | `Kapalı` | Sistemdeki tüm kullanıcı profillerini tarar (yönetici/root yetkisi gerektirebilir). |
-| `--no-browsers` | `Kapalı` | Tarayıcı geçmişi ve indirme toplama modülünü atlar. |
+| `--no-browsers` | `Kapalı` | Tarayıcı geçmişi ve indirme toplama modülünü atlar; ayrı seçilen çerez metadata denetimini etkilemez. |
+| `--cookie-metadata` | `Kapalı` | Ayrı açık onay sonrası Chromium/Firefox'ta yalnızca alan adı başına çerez sayısı, oturum/süresi dolmuş sayısı ve `Secure`/`HttpOnly`/`SameSite` sayımlarını raporlar; ad/değer/oturum belirteci okunmaz. |
+| `--cookie-metadata-consent-confirm COOKIE-METADATA` | *(kapalı)* | Önceden alınmış kapsamlı onayla otomasyon içindir; `--cookie-metadata`, `--operator` ve `--consent-confirm EVET` ile birlikte verildiğinde özel metadata istemini atlar. |
 | `--no-logs` | `Kapalı` | İşletim sistemi olay günlükleri modülünü atlar. |
 | `--no-live` | `Kapalı` | Canlı sistem özeti, çalışan işlemler ve ağ bağlantıları modülünü atlar. |
 | `--no-artifacts` | `Kapalı` | Ek sistem artifaktları (USB geçmişi, başlangıç/görevler, yazılımlar, eklentiler, son dosyalar, DNS, kullanıcılar) modülünü atlar. |
@@ -158,6 +170,7 @@ output/
         ├── system_info.csv           # Sistem, işletim sistemi ve IP özeti
         ├── browser_history.csv       # Tarayıcı gezinme geçmişi
         ├── browser_downloads.csv     # Tarayıcı indirme geçmişi
+        ├── browser_cookie_metadata.csv # Alan adı başına güvenli çerez metadata özeti (isteğe bağlı)
         ├── system_logs.csv           # İşletim sistemi olay günlükleri
         ├── processes.csv             # O anda çalışan işlemler
         ├── network_connections.csv   # Aktif ağ bağlantıları ve dinleyen portlar

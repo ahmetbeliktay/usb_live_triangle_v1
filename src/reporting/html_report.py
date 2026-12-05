@@ -927,6 +927,9 @@ def generate_html_report(
     browser_downloads = safe_data.get("browser_downloads")
     browser_downloads = browser_downloads if isinstance(browser_downloads, list) else []
 
+    browser_cookie_metadata = safe_data.get("browser_cookie_metadata")
+    browser_cookie_metadata = browser_cookie_metadata if isinstance(browser_cookie_metadata, list) else []
+
     detected_profiles = safe_data.get("detected_profiles")
     detected_profiles = detected_profiles if isinstance(detected_profiles, list) else []
 
@@ -999,6 +1002,7 @@ def generate_html_report(
     total_records = (
         len(browser_history)
         + len(browser_downloads)
+        + len(browser_cookie_metadata)
         + len(browser_extensions)
         + len(system_logs)
         + len(processes)
@@ -1083,6 +1087,45 @@ def generate_html_report(
             ),
             csv_filename="browser_downloads.csv",
             empty_message="Tarayıcı indirme kaydı bulunamadı.",
+        )}
+      </div>
+    </section>
+    """
+
+    panel_cookie_metadata = f"""
+    <section class="tab-panel" id="tab-cookie-metadata" role="tabpanel">
+      <div class="card">
+        <p class="muted">Bu isteğe bağlı denetim yalnızca alan adı ve güvenlik sayımlarını içerir. Çerez adları, içerikleri ve oturum belirteçleri rapora alınmaz.</p>
+        {_build_table_section(
+            table_id="tbl-cookie-metadata",
+            title="Tarayıcı Çerez Güvenlik Metadata Özeti",
+            columns=(
+                ("Kullanıcı", "col-sm"),
+                ("Tarayıcı", "col-sm"),
+                ("Profil", "col-sm"),
+                ("Alan Adı", "col-md"),
+                ("Toplam", "col-num"),
+                ("Oturum", "col-num"),
+                ("Süresi Dolmuş", "col-num"),
+                ("Secure", "col-num"),
+                ("HttpOnly", "col-num"),
+                ("SameSite Ayarlı", "col-num"),
+            ),
+            rows=browser_cookie_metadata,
+            row_renderer=lambda r: (
+                f'<td>{_esc(r.get("user"))}</td>',
+                f'<td><strong>{_esc(r.get("browser"))}</strong></td>',
+                f'<td>{_esc(r.get("profile"))}</td>',
+                f'<td class="wrap-cell mono">{_esc(r.get("domain"))}</td>',
+                f'<td class="num-cell">{_esc(r.get("total_count", 0))}</td>',
+                f'<td class="num-cell">{_esc(r.get("session_count", 0))}</td>',
+                f'<td class="num-cell">{_esc(r.get("expired_count", 0))}</td>',
+                f'<td class="num-cell">{_esc(r.get("secure_count", 0))}</td>',
+                f'<td class="num-cell">{_esc(r.get("httponly_count", 0))}</td>',
+                f'<td class="num-cell">{_esc(r.get("same_site_configured_count", 0))}</td>',
+            ),
+            csv_filename="browser_cookie_metadata.csv",
+            empty_message="Çerez metadata denetimi etkin değildi veya raporlanabilir kayıt bulunamadı.",
         )}
       </div>
     </section>
@@ -1628,6 +1671,10 @@ def generate_html_report(
         <div class="count-label">İndirmeler</div>
       </div>
       <div class="count-card">
+        <div class="count-num">{_format_int(len(browser_cookie_metadata))}</div>
+        <div class="count-label">Çerez Metadata Alan Adı</div>
+      </div>
+      <div class="count-card">
         <div class="count-num">{_format_int(len(system_logs))}</div>
         <div class="count-label">Sistem Logları</div>
       </div>
@@ -1675,6 +1722,9 @@ def generate_html_report(
       <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="tab-downloads">
         İndirmeler <span class="tab-count">{_format_int(len(browser_downloads))}</span>
       </button>
+      <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="tab-cookie-metadata">
+        Çerez Metadata <span class="tab-count">{_format_int(len(browser_cookie_metadata))}</span>
+      </button>
       <button type="button" class="tab-btn" role="tab" aria-selected="false" data-tab="tab-logs">
         Sistem Logları <span class="tab-count">{_format_int(len(system_logs))}</span>
       </button>
@@ -1714,6 +1764,7 @@ def generate_html_report(
       {panel_system}
       {panel_history}
       {panel_downloads}
+      {panel_cookie_metadata}
       {panel_logs}
       {panel_processes}
       {panel_network}
